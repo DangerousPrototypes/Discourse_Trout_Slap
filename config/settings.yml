@@ -1,0 +1,6 @@
+plugins:
+  chat_slap_enabled:
+    default: true
+  chat_slap_object:
+    default: "a large trout"
+    max: 100

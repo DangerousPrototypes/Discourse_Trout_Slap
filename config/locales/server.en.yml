@@ -1,0 +1,4 @@
+en:
+  site_settings:
+    chat_slap_enabled: "Enable the /slap command in Discourse Chat"
+    chat_slap_object: "Object used by the /slap command"
