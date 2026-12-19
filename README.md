@@ -1,66 +1,137 @@
-# Discourse Chat `/slap`
+# Discourse Trout Slap
 
-Adds an IRC-style `/slap` command to Discourse Chat.
+An IRC-style `/slap` command for Discourse Chat.
 
 ```text
 /slap @bob
 ```
 
-The message is rendered as an action:
+Discourse renders the command as a chat action:
 
 > *alice slaps @bob around a bit with a large trout*
 
-The `@` is optional, so `/slap bob` produces the same result.
+The leading `@` is optional, so `/slap bob` produces the same result.
+
+## Features
+
+- Adds `/slap username` and `/slap @username` to Discourse Chat.
+- Uses Discourse's native `/me` action formatting.
+- Works from chat composers and server-side chat message creation paths.
+- Preserves normal mention processing, notifications, edits, and chat history.
+- Supports an administrator-configurable slap object.
+- Can be enabled or disabled through a site setting.
 
 ## Requirements
 
-- Discourse Chat
-- Discourse 3.5 or newer
+- A self-hosted Discourse installation.
+- Discourse Chat enabled.
+- Discourse 3.5 or newer.
 
-The plugin targets Discourse commit `1862c7adf07005981b026e3a0a3c000f05d07f70` and its built-in `/me` action handling.
+This plugin targets Discourse commit `1862c7adf07005981b026e3a0a3c000f05d07f70` and uses the Chat plugin's built-in action-message formatter.
 
 ## Installation
 
-Add the plugin repository to your Discourse `app.yml`:
+Discourse installs plugins from Git repositories during a container rebuild.
 
-```yaml
-hooks:
-  after_code:
-    - exec:
-        cd: $home/plugins
-        cmd:
-          - git clone <your-plugin-repository-url>
+1. Open `/var/discourse/containers/app.yml` on the Discourse server:
+
+   ```bash
+   nano /var/discourse/containers/app.yml
+   ```
+
+2. Under the existing `hooks:` → `after_code:` section, add:
+
+   ```yaml
+   hooks:
+     after_code:
+       - exec:
+           cd: $home/plugins
+           cmd:
+             - git clone --depth 1 https://github.com/DangerousPrototypes/Discourse_Trout_Slap.git
+   ```
+
+   If an `after_code` section already exists, add only the new `exec` item rather than creating a second `after_code` block. Existing plugin clones can remain beside it.
+
+3. Rebuild Discourse:
+
+   ```bash
+   cd /var/discourse
+   ./launcher rebuild app
+   ```
+
+The rebuild downloads the plugin and compiles it into the Discourse application.
+
+## Configuration
+
+After installation, open:
+
+```text
+Admin → Settings → Plugins
 ```
 
-Then rebuild the container:
+The plugin provides:
 
-```bash
-cd /var/discourse
-./launcher rebuild app
-```
+| Setting | Default | Description |
+| --- | --- | --- |
+| `chat_slap_enabled` | `true` | Enables or disables `/slap`. |
+| `chat_slap_object` | `a large trout` | Object used in the generated action. |
 
-## Settings
+For example, setting `chat_slap_object` to `a rubber chicken` produces:
 
-The plugin adds these site settings:
+> *alice slaps @bob around a bit with a rubber chicken*
 
-- `chat_slap_enabled`: enables or disables `/slap`.
-- `chat_slap_object`: controls the object used in the generated action.
+## Usage
 
-## Behavior
-
-Only a complete, single-line command is matched:
+In any channel where the current user can post:
 
 ```text
 /slap username
 /slap @username
 ```
 
-Other uses remain ordinary chat messages. The original `/slap` text is retained in the database while its cooked representation is generated from Discourse's native `/me` action formatter. This preserves the normal action appearance, edit behavior, mention handling, and notification pipeline.
+Only a complete, single-line command is transformed. Text such as `hello /slap bob`, `/slapping bob`, or a multiline message remains an ordinary chat message.
+
+## Updating
+
+1. Ensure the latest plugin commit has been pushed to the Git repository.
+2. Rebuild Discourse:
+
+   ```bash
+   cd /var/discourse
+   ./launcher rebuild app
+   ```
+
+To install a specific release instead of the latest default branch, replace the clone command with a tagged branch:
+
+```yaml
+- git clone --depth 1 --branch v1.0.0 https://github.com/DangerousPrototypes/Discourse_Trout_Slap.git
+```
 
 ## Development
 
-From a Discourse development checkout with this plugin installed in `plugins/`, run:
+Clone the plugin into a Discourse development checkout:
 
 ```bash
-LOAD_PLUGINS=1 bundle exec rspec plugins/discourse-chat-slap/spec
+cd /path/to/discourse/plugins
+git clone https://github.com/DangerousPrototypes/Discourse_Trout_Slap.git
 ```
+
+Run the plugin tests from the Discourse root:
+
+```bash
+LOAD_PLUGINS=1 RAILS_ENV=test bundle exec rspec \
+  plugins/Discourse_Trout_Slap/spec
+```
+
+Run RuboCop:
+
+```bash
+bundle exec rubocop \
+  plugins/Discourse_Trout_Slap/plugin.rb \
+  plugins/Discourse_Trout_Slap/lib \
+  plugins/Discourse_Trout_Slap/spec
+```
+
+## License
+
+Licensed under the [MIT License](LICENSE).
