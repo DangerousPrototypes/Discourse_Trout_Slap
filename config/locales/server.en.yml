@@ -15,6 +15,7 @@ en:
       target_not_eligible: "That user cannot be mentioned in this chat."
       target_not_allowed: "That user cannot be targeted by this command."
       self_slap_not_allowed: "You cannot target yourself."
+      global_target_not_allowed: "You cannot use @all or @here as boomerang targets."
       result_too_long: "The configured slap action is too long."
       rate_limited: "You are using the slap command too often. Please wait a moment."
   site_settings:
@@ -28,6 +29,7 @@ en:
     chat_slap_allowed_channels: "Allowed chat channel IDs; leave channel and category lists empty to allow all channels"
     chat_slap_allowed_categories: "Allowed category IDs; category membership is ORed with the channel allow-list"
     chat_slap_allow_self: "Allow users to target themselves"
+    chat_slap_allow_global_target: "Allow @all and @here to slap the command author back"
     chat_slap_rate_limit: "Maximum slap commands per user per time window; zero disables the limit"
     chat_slap_rate_limit_window_minutes: "Rate-limit time window in minutes"
     chat_slap_max_action_length: "Maximum generated action length in characters"

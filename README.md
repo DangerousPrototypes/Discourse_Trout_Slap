@@ -89,6 +89,7 @@ The plugin provides:
 | `chat_slap_allowed_channels` | empty | Chat channel IDs allowed to use the command. |
 | `chat_slap_allowed_categories` | empty | Category IDs allowed to use the command. Channel and category allow-lists are combined; leaving both empty allows all channels. |
 | `chat_slap_allow_self` | `false` | Allows a user to target their own username. |
+| `chat_slap_allow_global_target` | `false` | Allows `all`/`@all` and `here`/`@here` as boomerang targets that slap the command author. |
 | `chat_slap_rate_limit` | `5` | Maximum commands per user in the configured window. Set to zero to disable. |
 | `chat_slap_rate_limit_window_minutes` | `1` | Rate-limit window in minutes. |
 | `chat_slap_max_action_length` | `500` | Maximum length of the expanded action, including the target and object. |
@@ -139,6 +140,19 @@ it is added to `chat_slap_aliases`.
 Configured aliases also appear in the composer shortcut menu. Selecting one
 inserts the command and `@` marker into the editor, allowing Discourse's normal
 mention autocomplete to complete the username.
+
+Global boomerang targets are disabled by default. When
+`chat_slap_allow_global_target` is enabled, these commands turn the action back
+on the author:
+
+```text
+/slap @all
+/slap @here
+```
+
+For example, `/slap @all` sent by `alice` renders as:
+
+> *@all slaps @alice around a bit with a large trout*
 
 ## Upgrade behavior
 

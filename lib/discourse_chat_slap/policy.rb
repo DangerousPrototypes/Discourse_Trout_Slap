@@ -2,7 +2,10 @@
 
 module DiscourseChatSlap
   class Policy
-    Evaluation = Struct.new(:status, :command, :target, :error, keyword_init: true) do
+    GLOBAL_TARGETS = %w[all here].freeze
+
+    Evaluation =
+      Struct.new(:status, :command, :target, :actor_username, :error, keyword_init: true) do
       def action?
         status == :action
       end
@@ -23,6 +26,18 @@ module DiscourseChatSlap
       return evaluation(:invalid, error: @command.error) if @command.error
       return evaluation(:invalid, error: :permission_denied) if !command_allowed?
       return evaluation(:invalid, error: :channel_not_allowed) if !channel_allowed?
+      if global_target?
+        if !SiteSetting.chat_slap_allow_global_target
+          return evaluation(:invalid, error: :global_target_not_allowed)
+        end
+
+        target = actor
+        return evaluation(:invalid, error: :target_not_eligible) if !target_eligible?(target)
+        return evaluation(:invalid, error: :result_too_long) if result_too_long?(target)
+
+        actor_name = "@#{@command.target_username.downcase}"
+        return evaluation(:action, target:, actor_username: actor_name)
+      end
 
       target = User.find_by_username(@command.target_username)
       return evaluation(:invalid, error: :target_not_found) if !target
@@ -36,8 +51,8 @@ module DiscourseChatSlap
 
     private
 
-    def evaluation(status, target: nil, error: nil)
-      Evaluation.new(status:, command: @command, target:, error:)
+    def evaluation(status, target: nil, actor_username: nil, error: nil)
+      Evaluation.new(status:, command: @command, target:, actor_username:, error:)
     end
 
     def actor
@@ -71,6 +86,10 @@ module DiscourseChatSlap
 
     def self_slap_denied?(target)
       actor == target && !SiteSetting.chat_slap_allow_self
+    end
+
+    def global_target?
+      GLOBAL_TARGETS.include?(@command.target_username.downcase)
     end
 
     def result_too_long?(target)

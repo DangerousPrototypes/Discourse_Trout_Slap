@@ -18,6 +18,7 @@ describe DiscourseChatSlap do
     SiteSetting.chat_slap_allowed_channels = ""
     SiteSetting.chat_slap_allowed_categories = ""
     SiteSetting.chat_slap_allow_self = false
+    SiteSetting.chat_slap_allow_global_target = false
     SiteSetting.chat_slap_rate_limit = 0
     SiteSetting.chat_slap_max_action_length = 500
 
@@ -135,6 +136,28 @@ describe DiscourseChatSlap do
       expect(Loofah.fragment(create_message("/slap @jérôme").cooked).text).to include(
         "@jérôme",
       )
+    end
+
+    it "rejects global boomerang targets by default" do
+      error = I18n.t("discourse_chat_slap.errors.global_target_not_allowed")
+
+      expect(validation_errors("/slap all")).to include(error)
+      expect(validation_errors("/slap @all")).to include(error)
+      expect(validation_errors("/slap here")).to include(error)
+      expect(validation_errors("/slap @here")).to include(error)
+    end
+
+    it "boomerangs global targets back to the author" do
+      SiteSetting.chat_slap_allow_global_target = true
+
+      %w[all @all here @here].each do |target_name|
+        message = create_message("/slap #{target_name}")
+        fragment = Loofah.fragment(message.cooked)
+        expected_actor = "@#{target_name.delete_prefix("@")}"
+
+        expect(fragment.text).to include("#{expected_actor} slaps @alice")
+        expect(fragment.css(".mention").map(&:text)).to eq([expected_actor, "@alice"])
+      end
     end
 
     it "rejects suspended targets" do

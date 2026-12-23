@@ -41,6 +41,8 @@ plugins:
     default: ""
   chat_slap_allow_self:
     default: false
+  chat_slap_allow_global_target:
+    default: false
   chat_slap_rate_limit:
     default: 5
     min: 0
