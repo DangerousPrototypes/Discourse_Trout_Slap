@@ -1,0 +1,18 @@
+en:
+  js:
+    discourse_chat_slap:
+      composer:
+        label: "Slap someone"
+        title: "Insert a slap command"
+      admin:
+        open: "Slap guide"
+        title: "Trout slap configuration"
+        preview_title: "Saved action preview"
+        preview: "alice %{action}"
+        variables_title: "Template variables"
+        variables:
+          target: "%%{target}: the validated @mention"
+          object: "%%{object}: the safely rendered configured object"
+        policy_title: "Policy and safety"
+        policy: "Channel and category allow-lists are combined. Group permissions, mention eligibility, channel visibility, self-slap policy, generated-length limits, and rate limits are checked before formatting."
+        rate_limit: "Current limit: %{count} commands per user every %{minutes} minute(s). Zero means unlimited."

@@ -2,34 +2,33 @@
 
 # Copyright (c) 2026 Bus Pirate
 
+require_relative "setting_validators"
+require_relative "configuration"
+require_relative "command"
+require_relative "policy"
+require_relative "renderer"
+require_relative "installer"
+
 module DiscourseChatSlap
-  module ChatMessageExtension
-    SLAP_PATTERN = %r{\A/slap[ \t]+@?([\p{L}\p{N}_.-]+)[ \t]*\z}
+  def self.consume_rate_limit(evaluation, message)
+    return true if !evaluation.action?
+    return true if SiteSetting.chat_slap_rate_limit.zero?
 
-    def self.prepended(base)
-      base.singleton_class.prepend(ClassMethods)
-    end
+    actor = User.find_by(id: message.last_editor_id) || message.user
+    return false if !actor
 
-    def action?
-      super || (SiteSetting.chat_slap_enabled && self.class.slap_command?(message))
-    end
+    RateLimiter
+      .new(
+        actor,
+        "discourse_chat_slap",
+        SiteSetting.chat_slap_rate_limit,
+        SiteSetting.chat_slap_rate_limit_window_minutes.minutes,
+        apply_limit_to_staff: true,
+      )
+      .performed!(raise_error: false)
+  end
 
-    module ClassMethods
-      def cook(message, opts = {})
-        if SiteSetting.chat_slap_enabled
-          match = message&.match(SLAP_PATTERN)
-          if match
-            object = SiteSetting.chat_slap_object.presence || "a large trout"
-            message = "/me slaps @#{match[1]} around a bit with #{object}"
-          end
-        end
-
-        super(message, opts)
-      end
-
-      def slap_command?(message)
-        SLAP_PATTERN.match?(message.to_s)
-      end
-    end
+  def self.message_cooking_options(message)
+    Installer.cooking_options(message)
   end
 end

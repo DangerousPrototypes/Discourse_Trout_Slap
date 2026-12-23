@@ -1,0 +1,85 @@
+# frozen_string_literal: true
+
+module DiscourseChatSlap
+  class Policy
+    Evaluation = Struct.new(:status, :command, :target, :error, keyword_init: true) do
+      def action?
+        status == :action
+      end
+    end
+
+    def self.evaluate(message)
+      new(message).evaluate
+    end
+
+    def initialize(message)
+      @message = message
+      @command = Command.parse(message.message)
+    end
+
+    def evaluate
+      return evaluation(:literal) if !@command.recognized?
+      return evaluation(:literal) if !SiteSetting.chat_slap_formatting_enabled
+      return evaluation(:invalid, error: @command.error) if @command.error
+      return evaluation(:invalid, error: :permission_denied) if !command_allowed?
+      return evaluation(:invalid, error: :channel_not_allowed) if !channel_allowed?
+
+      target = User.find_by_username(@command.target_username)
+      return evaluation(:invalid, error: :target_not_found) if !target
+      return evaluation(:invalid, error: :target_not_eligible) if !target_eligible?(target)
+      return evaluation(:invalid, error: :target_not_allowed) if !target_allowed?(target)
+      return evaluation(:invalid, error: :self_slap_not_allowed) if self_slap_denied?(target)
+      return evaluation(:invalid, error: :result_too_long) if result_too_long?(target)
+
+      evaluation(:action, target:)
+    end
+
+    private
+
+    def evaluation(status, target: nil, error: nil)
+      Evaluation.new(status:, command: @command, target:, error:)
+    end
+
+    def actor
+      @actor ||= User.find_by(id: @message.last_editor_id) || @message.user
+    end
+
+    def command_allowed?
+      actor && actor.in_any_groups?(SiteSetting.chat_slap_allowed_groups_map)
+    end
+
+    def channel_allowed?
+      channel_ids = Configuration.allowed_channels
+      category_ids = Configuration.allowed_categories
+      return true if channel_ids.empty? && category_ids.empty?
+      return true if channel_ids.include?(@message.chat_channel_id)
+
+      channel = @message.chat_channel
+      channel&.category_channel? && category_ids.include?(channel.chatable_id)
+    end
+
+    def target_eligible?(target)
+      return false if target.id <= 0 || !target.active? || target.suspended? || target.staged?
+      return false if target.anonymous? || !target.user_option&.chat_enabled
+
+      target.guardian.can_join_chat_channel?(@message.chat_channel)
+    end
+
+    def target_allowed?(target)
+      target.in_any_groups?(SiteSetting.chat_slap_target_groups_map)
+    end
+
+    def self_slap_denied?(target)
+      actor == target && !SiteSetting.chat_slap_allow_self
+    end
+
+    def result_too_long?(target)
+      rendered =
+        Configuration.template % {
+          target: "@#{target.username}",
+          object: Configuration.object,
+        }
+      rendered.length > Configuration.max_action_length
+    end
+  end
+end

@@ -1,4 +1,33 @@
 en:
+  discourse_chat_slap:
+    settings:
+      errors:
+        template: "must contain %%{target} exactly once and may only use the %%{target} and %%{object} variables"
+        object: "must be a single line no longer than the configured maximum"
+        aliases: "must contain unique slash commands such as /slap or /trout"
+        channels: "must contain pipe-separated positive chat channel IDs"
+    errors:
+      missing_target: "Provide a username, for example /slap @username."
+      invalid_syntax: "Use one username, for example /slap @username."
+      permission_denied: "Your account is not permitted to use this command."
+      channel_not_allowed: "The slap command is not allowed in this channel."
+      target_not_found: "The requested user could not be found."
+      target_not_eligible: "That user cannot be mentioned in this chat."
+      target_not_allowed: "That user cannot be targeted by this command."
+      self_slap_not_allowed: "You cannot target yourself."
+      result_too_long: "The configured slap action is too long."
+      rate_limited: "You are using the slap command too often. Please wait a moment."
   site_settings:
     chat_slap_enabled: "Enable the /slap command in Discourse Chat"
+    chat_slap_formatting_enabled: "Render slap commands as chat actions; disable to retain the literal command"
+    chat_slap_template: "Action template. Supported variables: %%{target} and %%{object}"
     chat_slap_object: "Object used by the /slap command"
+    chat_slap_aliases: "Slash-command aliases, one per line or separated with |"
+    chat_slap_allowed_groups: "Groups whose members may use slap commands; an empty list permits no users"
+    chat_slap_target_groups: "Groups whose members may be targeted; an empty list permits no targets"
+    chat_slap_allowed_channels: "Allowed chat channel IDs; leave channel and category lists empty to allow all channels"
+    chat_slap_allowed_categories: "Allowed category IDs; category membership is ORed with the channel allow-list"
+    chat_slap_allow_self: "Allow users to target themselves"
+    chat_slap_rate_limit: "Maximum slap commands per user per time window; zero disables the limit"
+    chat_slap_rate_limit_window_minutes: "Rate-limit time window in minutes"
+    chat_slap_max_action_length: "Maximum generated action length in characters"

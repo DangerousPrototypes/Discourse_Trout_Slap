@@ -1,6 +1,59 @@
 plugins:
   chat_slap_enabled:
     default: true
+    client: true
+  chat_slap_formatting_enabled:
+    default: true
+    client: true
+  chat_slap_template:
+    default: "slaps %{target} around a bit with %{object}"
+    max: 500
+    validator: "DiscourseChatSlap::TemplateSettingValidator"
+    client: true
   chat_slap_object:
     default: "a large trout"
     max: 100
+    validator: "DiscourseChatSlap::ObjectSettingValidator"
+    client: true
+  chat_slap_aliases:
+    type: list
+    list_type: compact
+    default: "/slap"
+    allow_any: true
+    validator: "DiscourseChatSlap::AliasListSettingValidator"
+    client: true
+  chat_slap_allowed_groups:
+    type: group_list
+    list_type: compact
+    default: "5"
+    allow_any: false
+  chat_slap_target_groups:
+    type: group_list
+    list_type: compact
+    default: "5"
+    allow_any: false
+  chat_slap_allowed_channels:
+    type: list
+    list_type: compact
+    default: ""
+    allow_any: true
+    validator: "DiscourseChatSlap::ChannelListSettingValidator"
+  chat_slap_allowed_categories:
+    type: category_list
+    default: ""
+  chat_slap_allow_self:
+    default: false
+  chat_slap_rate_limit:
+    default: 5
+    min: 0
+    max: 1000
+    client: true
+  chat_slap_rate_limit_window_minutes:
+    default: 1
+    min: 1
+    max: 1440
+    client: true
+  chat_slap_max_action_length:
+    default: 500
+    min: 50
+    max: 2000

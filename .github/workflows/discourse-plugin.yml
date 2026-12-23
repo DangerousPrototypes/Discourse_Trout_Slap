@@ -1,0 +1,22 @@
+name: Discourse Plugin
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        core_ref:
+          - 1862c7adf07005981b026e3a0a3c000f05d07f70
+          - main
+    uses: discourse/.github/.github/workflows/discourse-plugin.yml@v1
+    with:
+      name: Discourse_Trout_Slap
+      core_ref: ${{ matrix.core_ref }}
+      skip_linting: true
