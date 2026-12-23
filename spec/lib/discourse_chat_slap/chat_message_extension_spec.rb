@@ -161,6 +161,12 @@ describe DiscourseChatSlap do
       )
     end
 
+    it "leaves channel visibility handling to Chat's mention notifier" do
+      target.guardian.stubs(:can_join_chat_channel?).returns(false)
+
+      expect(create_message("/slap bob")).to be_persisted
+    end
+
     it "honors the self-slap policy" do
       expect(validation_errors("/slap alice")).to include(
         I18n.t("discourse_chat_slap.errors.self_slap_not_allowed"),
@@ -211,9 +217,17 @@ describe DiscourseChatSlap do
       RateLimiter.expects(:new).returns(limiter)
       limiter.expects(:performed!).with(raise_error: false).returns(false)
 
-      expect { create_message("/slap bob") }.to raise_error(
-        ActiveRecord::RecordInvalid,
-        /using the slap command too often/,
+      message =
+        Chat::Message.new(
+          chat_channel: channel,
+          message: "/slap bob",
+          user: author,
+          last_editor: author,
+        )
+
+      expect(message.save).to eq(false)
+      expect(message.errors[:message]).to include(
+        I18n.t("discourse_chat_slap.errors.rate_limited"),
       )
     end
   end

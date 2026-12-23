@@ -62,7 +62,7 @@ module DiscourseChatSlap
       return false if target.id <= 0 || !target.active? || target.suspended? || target.staged?
       return false if target.anonymous? || !target.user_option&.chat_enabled
 
-      target.guardian.can_join_chat_channel?(@message.chat_channel)
+      true
     end
 
     def target_allowed?(target)
