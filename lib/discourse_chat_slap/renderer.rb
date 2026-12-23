@@ -2,9 +2,7 @@
 
 module DiscourseChatSlap
   class Renderer
-    TARGET_TOKEN = "\uE000DISCOURSE_CHAT_SLAP_TARGET\uE001"
-    OBJECT_TOKEN = "\uE002DISCOURSE_CHAT_SLAP_OBJECT\uE003"
-    MARKDOWN_PUNCTUATION = /[!"#$%&'()*+,\-.\/:;<=>?@\[\]\\^_`{|}~]/
+    TEMPLATE_PARTS = /(%\{(?:target|object)\})/
 
     def self.cook(evaluation, opts)
       new(evaluation, opts).cook
@@ -16,39 +14,40 @@ module DiscourseChatSlap
     end
 
     def cook
-      fragment = Loofah.html5_fragment(Chat::Message.cook(markdown_source, @opts))
-      fragment.traverse do |node|
-        node.content = node.content.gsub(OBJECT_TOKEN, Configuration.object) if node.text?
-      end
-      wrap_action(fragment)
+      fragment = Loofah.html5_fragment("<p></p>")
+      @document = fragment.document
+      paragraph = fragment.at_css("p")
+      emphasis = Nokogiri::XML::Node.new("em", @document)
+      emphasis.add_child(text_node("#{@opts[:author_username]} "))
+      append_template(emphasis)
+      paragraph.add_child(emphasis)
       fragment.to_html
     end
 
     private
 
-    def markdown_source
-      formatted =
-        Configuration.template % {
-          target: TARGET_TOKEN,
-          object: OBJECT_TOKEN,
-        }
-      escaped = formatted.gsub(MARKDOWN_PUNCTUATION) { |character| "\\#{character}" }
-      escaped = escaped.gsub(TARGET_TOKEN, "@#{@evaluation.target.username}")
-      "#{escape_markdown(@opts[:author_username].to_s)} #{escaped}"
+    def append_template(parent)
+      Configuration.template.split(TEMPLATE_PARTS).each do |part|
+        case part
+        when "%{target}"
+          mention_nodes.each { |node| parent.add_child(node) }
+        when "%{object}"
+          parent.add_child(text_node(Configuration.object))
+        else
+          parent.add_child(text_node(part))
+        end
+      end
     end
 
-    def escape_markdown(value)
-      value.gsub(MARKDOWN_PUNCTUATION) { |character| "\\#{character}" }
+    def mention_nodes
+      cooked = Chat::Message.cook("@#{@evaluation.target.username}", @opts)
+      fragment = Loofah.html5_fragment(cooked)
+      paragraph = fragment.at_css("p")
+      (paragraph ? paragraph.children : fragment.children).map { |child| @document.import(child) }
     end
 
-    def wrap_action(fragment)
-      elements = fragment.children.select(&:element?)
-      return if elements.length != 1 || elements.first.name != "p"
-
-      paragraph = elements.first
-      emphasis = Nokogiri::XML::Node.new("em", fragment.document)
-      paragraph.children.to_a.each { |child| emphasis.add_child(child) }
-      paragraph.add_child(emphasis)
+    def text_node(value)
+      Nokogiri::XML::Text.new(value.to_s, @document)
     end
   end
 end
