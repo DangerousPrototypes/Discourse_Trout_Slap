@@ -43,7 +43,8 @@ module DiscourseChatSlap
       cooked = Chat::Message.cook("@#{@evaluation.target.username}", @opts)
       fragment = Loofah.html5_fragment(cooked)
       paragraph = fragment.at_css("p")
-      (paragraph ? paragraph.children : fragment.children).map { |child| @document.import(child) }
+      nodes = paragraph ? paragraph.children : fragment.children
+      nodes.map { |child| child.dup(1) }
     end
 
     def text_node(value)
