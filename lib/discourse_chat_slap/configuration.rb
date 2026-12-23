@@ -34,7 +34,7 @@ module DiscourseChatSlap
     def object
       value = SiteSetting.chat_slap_object.to_s
       return DEFAULT_OBJECT if value.blank?
-      return value if ObjectSettingValidator.new(max: 100).valid_value?(value)
+      return value if ObjectSettingValidator.new.valid_value?(value)
 
       Rails.logger.warn("discourse-chat-slap: invalid action object; using the default")
       DEFAULT_OBJECT

@@ -3,14 +3,14 @@
 module DiscourseChatSlap
   class TemplateSettingValidator
     ALLOWED_VARIABLES = %w[target object].freeze
+    MAX_LENGTH = 500
 
-    def initialize(opts = {})
-      @max = opts[:max].to_i if opts[:max]
+    def initialize(_opts = {})
     end
 
     def valid_value?(value)
       template = value.to_s
-      (@max.nil? || template.length <= @max) &&
+      template.length <= MAX_LENGTH &&
         self.class.valid_template?(template)
     end
 
@@ -33,13 +33,14 @@ module DiscourseChatSlap
   end
 
   class ObjectSettingValidator
-    def initialize(opts = {})
-      @max = opts[:max].to_i if opts[:max]
+    MAX_LENGTH = 100
+
+    def initialize(_opts = {})
     end
 
     def valid_value?(value)
       object = value.to_s
-      (@max.nil? || object.length <= @max) && !object.match?(/[\r\n\0]/)
+      object.length <= MAX_LENGTH && !object.match?(/[\r\n\0]/)
     end
 
     def error_message

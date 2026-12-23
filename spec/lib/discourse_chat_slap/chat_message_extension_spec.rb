@@ -260,7 +260,7 @@ describe DiscourseChatSlap do
       expect(alias_validator).not_to be_valid_value("/slap|/slap")
       expect(alias_validator).not_to be_valid_value("slap")
 
-      object_validator = DiscourseChatSlap::ObjectSettingValidator.new(max: 100)
+      object_validator = DiscourseChatSlap::ObjectSettingValidator.new
       expect(object_validator).to be_valid_value("**literal**")
       expect(object_validator).not_to be_valid_value("two\nlines")
     end

@@ -7,12 +7,10 @@ plugins:
     client: true
   chat_slap_template:
     default: "slaps %{target} around a bit with %{object}"
-    max: 500
     validator: "DiscourseChatSlap::TemplateSettingValidator"
     client: true
   chat_slap_object:
     default: "a large trout"
-    max: 100
     validator: "DiscourseChatSlap::ObjectSettingValidator"
     client: true
   chat_slap_aliases:

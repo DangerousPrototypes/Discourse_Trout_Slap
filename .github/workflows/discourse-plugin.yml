@@ -17,6 +17,6 @@ jobs:
           - main
     uses: discourse/.github/.github/workflows/discourse-plugin.yml@v1
     with:
-      name: Discourse_Trout_Slap
+      name: discourse-chat-slap
       core_ref: ${{ matrix.core_ref }}
       skip_linting: true

@@ -7,7 +7,7 @@
 # version: 2.0.0
 # authors: Bus Pirate
 # url: https://github.com/DangerousPrototypes/Discourse_Trout_Slap
-# required_version: 2026.12.0
+# required_version: 3.5.0
 
 require_relative "lib/discourse_chat_slap/chat_message_extension"
 

@@ -14,7 +14,7 @@ The leading `@` is optional, so `/slap jensen` produces the same result.
 
 ## Features
 
-- Adds configurable `/slap username` aliases to Discourse Chat.
+- Adds configurable slash-command aliases, including multiple commands such as `/slap` and `/trout`.
 - Supports a safe, administrator-configurable action template and object.
 - Validates targets with Discourse's username and mention rules.
 - Works from chat composers and server-side chat message creation paths.
@@ -83,7 +83,7 @@ The plugin provides:
 | `chat_slap_formatting_enabled` | `true` | Controls action formatting independently. When disabled, accepted commands remain literal chat text. |
 | `chat_slap_template` | `slaps %{target} around a bit with %{object}` | Full action template. `%{target}` is required exactly once; `%{object}` is optional. |
 | `chat_slap_object` | `a large trout` | Object substituted into the template. Empty values use the default object. |
-| `chat_slap_aliases` | `/slap` | Allowed slash-command aliases, such as `/slap` and `/trout`. |
+| `chat_slap_aliases` | `/slap` | Allowed slash-command aliases. Separate multiple aliases with `\|`, for example `/slap\|/trout`. |
 | `chat_slap_allowed_groups` | logged-in users | Groups allowed to use a command. An empty list permits nobody. |
 | `chat_slap_target_groups` | logged-in users | Groups that may be targeted. This can select ordinary users, moderators, staff, or custom groups. |
 | `chat_slap_allowed_channels` | empty | Chat channel IDs allowed to use the command. |
@@ -118,6 +118,23 @@ Horizontal whitespace is accepted around the command. Only a recognized alias
 at the start of a single-line command is transformed. Text such as
 `hello /slap jensen` or `/slapping jensen` remains an ordinary chat message.
 Malformed commands and targets are rejected with a short validation message.
+
+Multiple aliases can be enabled simultaneously. For example, configure
+`chat_slap_aliases` as:
+
+```text
+/slap|/trout
+```
+
+Both commands will then work:
+
+```text
+/slap @jensen
+/trout @jensen
+```
+
+The default configuration enables only `/slap`; `/trout` is not enabled until
+it is added to `chat_slap_aliases`.
 
 Configured aliases also appear in the composer shortcut menu. Selecting one
 inserts the command and `@` marker into the editor, allowing Discourse's normal
