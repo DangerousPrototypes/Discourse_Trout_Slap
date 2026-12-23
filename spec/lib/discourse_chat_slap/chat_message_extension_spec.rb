@@ -2,8 +2,6 @@
 
 # Copyright (c) 2026 Bus Pirate
 
-require "cgi"
-
 describe DiscourseChatSlap do
   fab!(:author) { Fabricate(:user, username: "alice") }
   fab!(:target) { Fabricate(:user, username: "bob") }
@@ -95,9 +93,8 @@ describe DiscourseChatSlap do
 
       fragment = Loofah.fragment(create_message("/slap bob").cooked)
 
-      expect(CGI.unescapeHTML(fragment.text)).to include(
-        "**carefully** <script>alert(1)</script> @all",
-      )
+      expect(fragment.text).to include("**carefully** alert(1) @all")
+      expect(fragment.to_html).not_to include("<script")
       expect(fragment.css("strong, script")).to be_empty
       expect(fragment.css(".mention").map(&:text)).to eq(["@bob"])
     end
